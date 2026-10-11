@@ -1,0 +1,19 @@
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+.idea/
+*.iml
+.vscode/
+android/local.properties
+ios/Flutter/flutter_export_environment.sh
+
+# Firebase config — contains this project's real Firebase API keys/IDs.
+# Safe for a private repo, but gitignored here since this is public.
+# Regenerate locally with `flutterfire configure` (see README).
+# Template versions are committed as *.example for reference.
+lib/firebase_options.dart
+android/app/google-services.json
+ios/Runner/GoogleService-Info.plist
+macos/Runner/GoogleService-Info.plist

@@ -1,0 +1,68 @@
+name: medvision_ai
+description: "MedVision AI - AI-Assisted Health Analysis & Medical Image Analysis"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.6
+
+  # State management
+  provider: ^6.1.2
+
+  # Networking (used from Phase 3 onward)
+  dio: ^5.4.3+1
+
+  # Firebase Auth (Phase 2)
+  firebase_core: ^3.4.0
+  firebase_auth: ^5.2.0
+
+  # Local notifications (Phase 10)
+  flutter_local_notifications: ^17.2.1+2
+  timezone: ^0.9.4
+
+  # Media
+  image_picker: ^1.1.2
+
+  # PDF (Phase 11, report viewing on client)
+  # printing: ^5.13.1
+  # pdf: ^3.11.0
+
+  # Share
+  share_plus: ^13.3.0
+  url_launcher: ^6.3.2
+
+  # Localization
+  flutter_localizations:  
+    sdk: flutter
+  intl: ^0.20.2
+
+  # UI helpers
+  google_fonts: ^6.2.1
+  fl_chart: ^0.68.0
+  shimmer: ^3.0.0
+
+  # Voice input (optional, Phase 12)
+  speech_to_text: ^7.0.0
+  flutter_markdown_plus: ^1.0.12
+  shared_preferences: ^2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+
+  # Phase 12: generates lib/l10n/app_en.arb etc. into AppLocalizations —
+  # see l10n.yaml for the arb-dir/output config.
+  generate: true
+
+  assets:
+    - assets/images/
+    - assets/icons/

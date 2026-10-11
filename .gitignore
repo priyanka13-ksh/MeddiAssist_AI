@@ -1,0 +1,29 @@
+# Python / FastAPI
+backend/venv/
+backend/.venv/
+**/__pycache__/
+*.py[cod]
+*$py.class
+backend/.env
+backend/serviceAccountKey.json
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/heatmaps/*
+!backend/heatmaps/.gitkeep
+backend/reports/*
+!backend/reports/.gitkeep
+*.db
+reports/
+
+# Flutter / Dart
+mobile/.dart_tool/
+mobile/.flutter-plugins
+mobile/.flutter-plugins-dependencies
+mobile/.packages
+mobile/build/
+mobile/.idea/
+mobile/*.iml
+mobile/.vscode/
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/android/app/build/

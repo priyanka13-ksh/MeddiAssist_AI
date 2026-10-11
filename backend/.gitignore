@@ -1,0 +1,18 @@
+__pycache__/
+*.pyc
+.env
+*.db
+serviceAccountKey.json
+uploads/*
+!uploads/.gitkeep
+heatmaps/*
+!heatmaps/.gitkeep
+reports/*
+!reports/.gitkeep
+# models
+!models/*.pth
+!models/*.pkl
+!models/.gitkeep
+.pytest_cache/
+venv/
+.venv/

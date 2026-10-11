@@ -1,0 +1,43 @@
+# MedVision AI Backend — Phase 3 dependencies
+# Install with: pip install -r requirements.txt
+
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# Database / ORM
+SQLAlchemy==2.0.35
+
+# Data validation
+pydantic==2.9.2
+pydantic-settings==2.5.2
+
+# Firebase Admin SDK — used ONLY to verify ID tokens issued by the
+# Flutter app's Firebase Authentication (Phase 2). Free tier, no billing
+# required for token verification.
+firebase-admin==6.5.0
+
+# File uploads (image analysis endpoint)
+python-multipart==0.0.9
+
+# Environment variables
+python-dotenv==1.0.1
+
+# Testing
+pytest==8.3.3
+httpx==0.27.2
+
+# Machine Learning — Phase 4 symptom AI model
+scikit-learn==1.9.0
+pandas==2.3.3
+numpy==2.4.3
+xgboost==3.4.1
+joblib==1.5.3
+
+# Deep Learning & Computer Vision — Phase 5 image AI model & Phase 6 Grad-CAM
+torch==2.13.0
+torchvision==0.28.0
+opencv-python==5.0.0.93
+pillow==12.1.1
+
+# PDF report generation — Phase 11
+reportlab==4.4.10
