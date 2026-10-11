@@ -6,7 +6,7 @@ class ApiConfig {
   ApiConfig._();
 
   static const String _envBaseUrl = String.fromEnvironment('API_BASE_URL');
-  static const String defaultProductionUrl = '';
+  static const String defaultProductionUrl = 'https://mediassist-ai-backend-rurk.onrender.com';
   static const String pcWifiIp = '192.168.1.9';
 
   static String? _overrideUrl;
