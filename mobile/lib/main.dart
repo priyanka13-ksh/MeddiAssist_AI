@@ -8,6 +8,7 @@ import 'firebase_options.dart';
 
 import 'services/notification_service.dart';
 
+import 'core/config/api_config.dart';
 import 'core/routes/app_routes.dart';
 import 'core/theme/app_theme.dart';
 
@@ -47,6 +48,7 @@ import 'features/about/about_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ApiConfig.init();
 
   await Firebase.initializeApp(
     options:

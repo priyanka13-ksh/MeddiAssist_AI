@@ -13,6 +13,8 @@ import '../../providers/theme_provider.dart';
 import '../../providers/language_provider.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/profile_provider.dart';
+import '../../core/config/api_config.dart';
+import 'package:dio/dio.dart';
 import '../history/history_screen.dart';
 import '../medications/manage_medications_screen.dart';
 import '../reports/reports_screen.dart';
@@ -162,6 +164,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               icon: Icons.help_outline_rounded,
               label: context.tr('help_support'),
               onTap: () {},
+            ),
+            _ProfileTile(
+              icon: Icons.dns_rounded,
+              label: 'Server Configuration',
+              onTap: () => _openServerConfigDialog(context),
             ),
             const SizedBox(height: AppSpacing.xl),
             _ProfileTile(
@@ -444,6 +451,160 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _openServerConfigDialog(BuildContext context) async {
+    final currentUrl = ApiConfig.baseUrl;
+    final controller = TextEditingController(text: ApiConfig.overrideUrl ?? currentUrl);
+    String? statusMessage;
+    bool isTesting = false;
+    bool testSuccess = false;
+
+    await showDialog(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) => AlertDialog(
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: const Row(
+            children: [
+              Icon(Icons.dns_rounded, color: AppColors.primary),
+              SizedBox(width: 8),
+              Text('Server Configuration', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Set the backend URL for MediAssist AI. When deployed online (e.g. Render, Railway, Hugging Face), paste the HTTPS link below to use the app without your laptop.',
+                  style: TextStyle(fontSize: 13, color: AppColors.lightTextMuted),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: controller,
+                  decoration: const InputDecoration(
+                    labelText: 'Backend Base URL',
+                    hintText: 'https://your-service.onrender.com',
+                    prefixIcon: Icon(Icons.link_rounded),
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                if (statusMessage != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: testSuccess ? Colors.green.withValues(alpha: 0.1) : Colors.red.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: testSuccess ? Colors.green : Colors.red),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(testSuccess ? Icons.check_circle : Icons.error_outline,
+                            size: 18, color: testSuccess ? Colors.green : Colors.red),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            statusMessage!,
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: testSuccess ? Colors.green.shade800 : Colors.red.shade800,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                const SizedBox(height: AppSpacing.sm),
+                Row(
+                  children: [
+                    OutlinedButton.icon(
+                      icon: isTesting
+                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
+                          : const Icon(Icons.network_check_rounded, size: 16),
+                      label: const Text('Test Connection', style: TextStyle(fontSize: 12)),
+                      onPressed: isTesting
+                          ? null
+                          : () async {
+                              final testUrl = controller.text.trim().replaceAll(RegExp(r'/+$'), '');
+                              if (testUrl.isEmpty) {
+                                setDialogState(() {
+                                  statusMessage = 'Please enter a URL first.';
+                                  testSuccess = false;
+                                });
+                                return;
+                              }
+                              setDialogState(() {
+                                isTesting = true;
+                                statusMessage = null;
+                              });
+                              try {
+                                final dio = Dio(BaseOptions(
+                                  connectTimeout: const Duration(seconds: 5),
+                                  receiveTimeout: const Duration(seconds: 5),
+                                ));
+                                final resp = await dio.get('$testUrl/health');
+                                setDialogState(() {
+                                  isTesting = false;
+                                  if (resp.statusCode == 200) {
+                                    testSuccess = true;
+                                    statusMessage = 'Connected! Backend is healthy (200 OK)';
+                                  } else {
+                                    testSuccess = false;
+                                    statusMessage = 'HTTP ${resp.statusCode}: ${resp.statusMessage}';
+                                  }
+                                });
+                              } catch (e) {
+                                setDialogState(() {
+                                  isTesting = false;
+                                  testSuccess = false;
+                                  statusMessage = 'Connection failed: $e';
+                                });
+                              }
+                            },
+                    ),
+                    const Spacer(),
+                    TextButton(
+                      child: const Text('Reset', style: TextStyle(fontSize: 12)),
+                      onPressed: () async {
+                        await ApiConfig.setOverrideUrl('');
+                        controller.text = ApiConfig.baseUrl;
+                        setDialogState(() {
+                          statusMessage = 'Reset to default URL: ${ApiConfig.baseUrl}';
+                          testSuccess = true;
+                        });
+                      },
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogCtx).pop(),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primary),
+              onPressed: () async {
+                final newUrl = controller.text.trim();
+                await ApiConfig.setOverrideUrl(newUrl);
+                if (!dialogCtx.mounted) return;
+                Navigator.of(dialogCtx).pop();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Server URL updated to: ${ApiConfig.baseUrl}')),
+                );
+              },
+              child: const Text('Save URL', style: TextStyle(color: Colors.white)),
+            ),
+          ],
         ),
       ),
     );

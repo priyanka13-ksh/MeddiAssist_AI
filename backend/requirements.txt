@@ -41,3 +41,6 @@ pillow==12.1.1
 
 # PDF report generation — Phase 11
 reportlab==4.4.10
+
+# Gemini AI Assistant & Clinical Intelligence
+google-genai==2.25.0

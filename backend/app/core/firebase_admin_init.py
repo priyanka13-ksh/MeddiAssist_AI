@@ -29,6 +29,21 @@ def get_firebase_app() -> firebase_admin.App:
         except Exception:
             pass
 
+    import os
+    import json
+
+    # 1. Cloud-friendly: support JSON string passed directly as an environment variable
+    raw_json = os.environ.get("FIREBASE_SERVICE_ACCOUNT_JSON", "").strip()
+    if raw_json:
+        try:
+            cert_dict = json.loads(raw_json)
+            cred = credentials.Certificate(cert_dict)
+            _app = firebase_admin.initialize_app(cred)
+            return _app
+        except Exception:
+            pass
+
+    # 2. File-based: check local serviceAccountKey.json paths
     base_dir = Path(__file__).resolve().parents[2]
     candidates = [
         Path(settings.firebase_service_account_path),

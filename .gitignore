@@ -26,4 +26,5 @@ mobile/*.iml
 mobile/.vscode/
 mobile/android/local.properties
 mobile/android/.gradle/
+mobile/android/.kotlin/
 mobile/android/app/build/
