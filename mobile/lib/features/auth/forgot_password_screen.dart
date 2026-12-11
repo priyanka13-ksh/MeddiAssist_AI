@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/theme/app_typography.dart';
+import '../../core/utils/validators.dart';
 import '../../core/widgets/app_buttons.dart';
 import '../../providers/auth_provider.dart';
 
@@ -18,7 +19,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _emailController = TextEditingController();
   bool _sent = false;
 
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
   Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
     final ok = await auth.forgotPassword(_emailController.text.trim());
@@ -27,7 +35,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     if (ok) {
       setState(() => _sent = true);
     } else if (auth.errorMessage != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(auth.errorMessage!)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(auth.errorMessage!),
+          backgroundColor: AppColors.error,
+        ),
+      );
     }
   }
 
@@ -54,7 +67,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     Text('Check your email', style: AppTypography.headlineSmall(textColor)),
                     const SizedBox(height: AppSpacing.xs),
                     Text(
-                      'We sent a password reset link to ${_emailController.text}',
+                      'We sent a password reset link to ${_emailController.text.trim()}',
                       style: AppTypography.bodyMedium(AppColors.lightTextMuted),
                       textAlign: TextAlign.center,
                     ),
@@ -77,8 +90,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       TextFormField(
                         controller: _emailController,
                         keyboardType: TextInputType.emailAddress,
-                        decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.mail_outline_rounded)),
-                        validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email' : null,
+                        decoration: const InputDecoration(
+                          labelText: 'Email',
+                          hintText: 'name@example.com',
+                          prefixIcon: Icon(Icons.mail_outline_rounded),
+                          errorMaxLines: 2,
+                        ),
+                        validator: Validators.email,
                       ),
                       const SizedBox(height: AppSpacing.xxl),
                       PrimaryButton(label: 'Send Reset Link', onPressed: _submit, isLoading: auth.isLoading),
